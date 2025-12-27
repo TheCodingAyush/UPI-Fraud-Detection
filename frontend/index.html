@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Fraud Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- AOS Library for scroll animations -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <!-- Extracted stylesheet -->
+    <link rel="stylesheet" href="./css/styles.css">
+    <!-- Critical inline fallback: ensures basic styling if external CSS fails (file:// or network) -->
+    <style id="critical-fallback">
+        :root{--primary:#0b3d91;--accent:#16a085;--muted:#6b7280;--bg:#f7fafc}
+        *{box-sizing:border-box}
+        html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:var(--bg);color:#0f1724}
+        .container{max-width:1100px;margin:28px auto;padding:18px}
+        .header h1{margin:0;font-size:28px;color:var(--primary);font-weight:700}
+        .header p{margin:6px 0 18px;color:var(--muted)}
+        .mode-selector{margin:12px 0}
+        .mode-btn{background:#fff;border:1px solid #d1d5db;padding:8px 12px;border-radius:6px;margin-right:8px;cursor:pointer}
+        .mode-btn.active{background:linear-gradient(90deg,var(--primary),#0f4ea8);color:#fff;border-color:transparent}
+        .card{background:#fff;border:1px solid #e6eef5;padding:16px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.04);margin:14px 0}
+        label{display:block;font-size:14px;margin:8px 0 4px;color:#293241}
+        input,select{padding:8px;border:1px solid #d1d5db;border-radius:6px;width:100%;max-width:420px}
+        .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Advanced UPI Fraud Detection</h1>
+            <p>Combined Ensemble: XGBoost + SVM + Logistic Regression + Decision Tree</p>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector">
+            <button class="mode-btn active" id="checkPastBtn" onclick="setMode('check-past')">
+                🔍 Check Past Transaction
+            </button>
+            <button class="mode-btn" id="checkPayBtn" onclick="setMode('check-pay')">
+                💳 Check & Pay
+            </button>
+        </div>
+
+
+
+        <div class="main-content">
+            <!-- Input Form -->
+            <div class="card">
+                <h2 id="formTitle">📊 Transaction Details</h2>
+
+                <!-- Transaction Preview -->
+                <div id="transactionPreview" class="upi-preview" style="display: none;">
+                    <h4>📱 Transaction Preview</h4>
+                    <p id="previewText"></p>
+                </div>
+
+                <div id="transactionForm">
+                    <!-- Check & Pay Mode Fields -->
+                    <div class="pay-fields">
+                        <div class="form-group">
+                            <label for="recipientInput">Recipient (UPI ID / Phone / Name)</label>
+                            <input type="text" id="recipientInput" placeholder="Enter UPI ID, phone number, or search name..." autocomplete="off">
+                            <div id="recipientSuggestions" class="suggestions" style="display: none;"></div>
+                            <div id="receiverValidation" class="receiver-validation" style="display: none;"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="payAmount">Amount to Pay (₹)</label>
+                            <input type="number" id="payAmount" placeholder="Enter amount" min="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="payPurpose">Purpose (Optional)</label>
+                            <input type="text" id="payPurpose" placeholder="e.g., Food, Shopping, Transfer">
+                        </div>
+                    </div>
+
+                    <!-- Check Past Transaction Mode Fields -->
+                    <div class="balance-fields">
+                        <div class="form-group">
+                            <label for="amount">Transaction Amount (₹)</label>
+                            <input type="number" id="amount" placeholder="Enter amount" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transactionType">Transaction Type</label>
+                            <select id="transactionType">
+                                <option value="PAYMENT">Payment</option>
+                                <option value="TRANSFER">Transfer</option>
+                                <option value="CASH_OUT">Cash Out</option>
+                                <option value="DEBIT">Debit</option>
+                                <option value="CASH_IN">Cash In</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="oldbalanceOrg">Old Balance (Origin)</label>
+                                <input type="number" id="oldbalanceOrg" placeholder="₹ 0">
+                            </div>
+                            <div class="form-group">
+                                <label for="newbalanceOrig">New Balance (Origin)</label>
+                                <input type="number" id="newbalanceOrig" placeholder="₹ 0">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="oldbalanceDest">Old Balance (Destination)</label>
+                                <input type="number" id="oldbalanceDest" placeholder="₹ 0">
+                            </div>
+                            <div class="form-group">
+                                <label for="newbalanceDest">New Balance (Destination)</label>
+                                <input type="number" id="newbalanceDest" placeholder="₹ 0">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hour">Hour</label>
+                                <input type="number" id="hour" min="0" max="23" placeholder="0-23">
+                            </div>
+                            <div class="form-group">
+                                <label for="day">Day</label>
+                                <input type="number" id="day" min="1" max="31" placeholder="1-31">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn" id="actionBtn" onclick="handleAction()">
+                        🔍 Detect Fraud
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="card">
+                <h2>📈 Analysis Results</h2>
+                <div id="loadingState" style="display: none;">
+                    <div class="loader"></div>
+                    <p style="text-align: center; color: #666;">Analyzing transaction...</p>
+                </div>
+
+                <div id="placeholderState" class="placeholder">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <p>Click a quick test button or enter transaction details to analyze</p>
+                </div>
+
+                <div id="resultsState" class="results">
+                    <!-- Results will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Transaction History Sidebar -->
+            <div class="sidebar">
+                <h3>📜 Recent Transactions</h3>
+                <div id="transactionHistory" class="transaction-history">
+                    <!-- Transaction history will be populated here -->
+                </div>
+                <button class="delete-btn" onclick="deleteAllTransactions()">🗑️ Delete Transactions</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App logic (moved to external file) -->
+    <script src="./js/main.js"></script>
+
+    <!-- GSAP Library for advanced animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- AOS Library for scroll animations -->
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+    <script>
+        // Initialize AOS (Animate On Scroll)
+        if (window.AOS) {
+            AOS.init({ duration: 600, easing: 'ease-out-cubic', once: true, offset: 100 });
+        }
+
+        // Wait for fonts to reduce FOUC, then run light GSAP entry animations
+        function animateStart() {
+            if (window.gsap) {
+                gsap.fromTo('.header', { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' });
+                gsap.from('.quick-test-btn', { opacity: 0, y: 20, duration: 0.6, stagger: 0.08, delay: 0.12 });
+            }
+        }
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(animateStart).catch(() => window.requestAnimationFrame(animateStart));
+        } else {
+            window.addEventListener('load', animateStart);
+        }
+
+        // Stylesheet fallback injector: if styles.css didn't load (file:// or path issues), fetch and inject it
+        (function(){
+            function stylesheetLoaded(targetName) {
+                for (const ss of document.styleSheets) {
+                    if (!ss.href) continue;
+                    if (ss.href.indexOf(targetName) !== -1) return true;
+                }
+                return false;
+            }
+
+            const href = './css/styles.css';
+            // Delay slightly to allow browser to attempt loading external CSS
+            setTimeout(() => {
+                if (!stylesheetLoaded('styles.css')) {
+                    fetch(href).then(r => r.text()).then(css => {
+                        const style = document.createElement('style');
+                        style.setAttribute('data-injected', 'true');
+                        style.textContent = css;
+                        document.head.appendChild(style);
+                    }).catch(() => {});
+                }
+            }, 250);
+        })();
+    </script>
+
+    <script src="./js/animations.js"></script>

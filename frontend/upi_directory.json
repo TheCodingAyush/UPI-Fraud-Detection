@@ -1,0 +1,109 @@
+{
+  "upi_ids": [
+    {
+      "id": "rahul@paytm",
+      "name": "Rahul Kumar",
+      "bank": "Paytm Payments Bank",
+      "avatar": "👨‍💼",
+      "is_fraud": false
+    },
+    {
+      "id": "priya@oksbi",
+      "name": "Priya Sharma",
+      "bank": "State Bank of India",
+      "avatar": "👩‍💻",
+      "is_fraud": false
+    },
+    {
+      "id": "amazon@amazon",
+      "name": "Amazon India",
+      "bank": "Amazon Pay",
+      "avatar": "📦",
+      "is_fraud": false
+    },
+    {
+      "id": "swiggy@swiggy",
+      "name": "Swiggy",
+      "bank": "Swiggy Money",
+      "avatar": "🍕",
+      "is_fraud": false
+    },
+    {
+      "id": "zomato@zomato",
+      "name": "Zomato",
+      "bank": "Zomato Pay",
+      "avatar": "🍽️",
+      "is_fraud": false
+    },
+    {
+      "id": "netflix@netflix",
+      "name": "Netflix India",
+      "bank": "Netflix Payments",
+      "avatar": "🎬",
+      "is_fraud": false
+    },
+    {
+      "id": "uber@uber",
+      "name": "Uber India",
+      "bank": "Uber Money",
+      "avatar": "🚗",
+      "is_fraud": false
+    },
+    {
+      "id": "flipkart@flipkart",
+      "name": "Flipkart",
+      "bank": "PhonePe",
+      "avatar": "🛒",
+      "is_fraud": false
+    },
+    {
+      "id": "bookmyshow@bookmyshow",
+      "name": "BookMyShow",
+      "bank": "BookMyShow Payments",
+      "avatar": "🎭",
+      "is_fraud": false
+    },
+    {
+      "id": "makemytrip@mmt",
+      "name": "MakeMyTrip",
+      "bank": "MakeMyTrip Money",
+      "avatar": "✈️",
+      "is_fraud": false
+    },
+    {
+      "id": "ola@ola",
+      "name": "Ola Cabs",
+      "bank": "Ola Money",
+      "avatar": "🚕",
+      "is_fraud": false
+    },
+    {
+      "id": "bigbasket@bigbasket",
+      "name": "BigBasket",
+      "bank": "BigBasket Pay",
+      "avatar": "🥕",
+      "is_fraud": false
+    },
+    {
+      "id": "dominos@dominos",
+      "name": "Domino's Pizza",
+      "bank": "Domino's Payments",
+      "avatar": "🍕",
+      "is_fraud": true
+    },
+    {
+      "id": "starbucks@starbucks",
+      "name": "Starbucks India",
+      "bank": "Starbucks Pay",
+      "avatar": "☕",
+      "is_fraud": true
+    },
+    {
+      "id": "myntra@myntra",
+      "name": "Myntra",
+      "bank": "Myntra Payments",
+      "avatar": "👗",
+      "is_fraud": true
+    }
+  ]
+}
